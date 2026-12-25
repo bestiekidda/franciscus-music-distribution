@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Franciscus Music Distribution</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#101321;
+color:white;
+}
+header{
+background:#191f35;
+padding:22px;
+text-align:center;
+border-bottom:2px solid #7c4dff;
+}
+header h1{color:#a98aff;margin:0}
+header p{color:#bbb}
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+.card{
+background:#1b2238;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+}
+h2{color:#a98aff}
+input,select,button{
+width:100%;
+padding:13px;
+margin:8px 0;
+border:0;
+border-radius:7px;
+}
+input,select{
+background:#303951;
+color:white;
+}
+button{
+background:#7548ed;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+button:hover{background:#936cff}
+.stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+}
+.stat{
+background:#303951;
+padding:20px;
+border-radius:10px;
+text-align:center;
+}
+.stat strong{
+display:block;
+font-size:25px;
+color:#a98aff;
+}
+.song{
+background:#303951;
+padding:15px;
+border-radius:8px;
+margin-top:10px;
+}
+.song img{
+width:75px;
+height:75px;
+object-fit:cover;
+border-radius:8px;
+}
+.song button{margin-top:8px}
+footer{
+text-align:center;
+padding:20px;
+color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>FRANCISCUS MUSIC DISTRIBUTION</h1>
+<p>Independent Artist Distribution Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Welcome, FRANCISCUS BFF</h2>
+<p>Manage your music releases from one place.</p>
+</div>
+
+<div class="card">
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="stat">
+<strong id="total">0</strong>
+Total Songs
+</div>
+<div class="stat">
+<strong id="released">0</strong>
+Released Songs
+</div>
+<div class="stat">
+<strong id="pending">0</strong>
+Pending Songs
+</div>
+<div class="stat">
+<strong>MK 0</strong>
+Recorded Earnings
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Upload New Music</h2>
+
+<form id="uploadForm">
+
+<label>Song Title</label>
+<input id="title" required placeholder="Enter song title">
+
+<label>Artist Name</label>
+<input id="artist" value="FRANCISCUS BFF" required>
+
+<label>Music Genre</label>
+<select id="genre">
+<option>Afrobeats</option>
+<option>Afro Pop</option>
+<option>Hip Hop</option>
+<option>Dancehall</option>
+<option>Gospel</option>
+<option>Other</option>
+</select>
+
+<label>Release Date</label>
+<input type="date" id="date" required>
+
+<label>Upload Song (MP3/WAV)</label>
+<input type="file" id="audio" accept=".mp3,.wav,audio/*" required>
+
+<label>Cover Artwork</label>
+<input type="file" id="cover" accept="image/*" required>
+
+<button type="submit">SAVE MUSIC RELEASE</button>
+</form>
+</div>
+
+<div class="card">
+<h2>My Music Catalogue</h2>
+<div id="songs">
+<p>No music uploaded yet.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Distribution Platforms</h2>
+<p>Spotify — Not connected</p>
+<p>Apple Music — Not connected</p>
+<p>YouTube Music — Not connected</p>
+<p>Amazon Music — Not connected</p>
+<p>Deezer — Not connected</p>
+<p>Distribution to these platforms requires an authorized distributor or direct agreement.</p>
+</div>
+
+<div class="card">
+<h2>Royalties</h2>
+<p>Recorded earnings: MK 0</p>
+<p>Payments: Not connected</p>
+<p>Enter earnings manually when you receive royalty statements.</p>
+</div>
+
+</div>
+
+<footer>
+© 2026 FRANCISCUS MUSIC DISTRIBUTION
+</footer>
+
+<script>
+let music=JSON.parse(localStorage.getItem("franciscusMusic")||"[]");
+
+function save(){
+localStorage.setItem("franciscusMusic",JSON.stringify(music));
+render();
+}
+
+function render(){
+let box=document.getElementById("songs");
+box.innerHTML="";
+
+music.forEach((song,index)=>{
+let div=document.createElement("div");
+div.className="song";
+
+let img=document.createElement("img");
+img.src=song.cover;
+img.alt="Cover artwork";
+
+let title=document.createElement("h3");
+title.textContent=song.title;
+
+let details=document.createElement("p");
+details.textContent=song.artist+" | "+song.genre+" | "+song.date;
+
+let status=document.createElement("p");
+status.textContent="Status: "+song.status;
+
+let audio=document.createElement("audio");
+audio.controls=true;
+audio.src=song.audio;
+audio.style.width="100%";
+
+let del=document.createElement("button");
+del.textContent="Delete";
+del.onclick=()=>{
+if(confirm("Delete this song?")){
+music.splice(index,1);
+save();
+}
+};
+
+div.append(img,title,details,status,audio,del);
+box.appendChild(div);
+});
+
+if(music.length===0){
+box.innerHTML="<p>No music uploaded yet.</p>";
+}
+
+document.getElementById("total").textContent=music.length;
+document.getElementById("released").textContent=music.filter(s=>s.status==="Released").length;
+document.getElementById("pending").textContent=music.filter(s=>s.status==="Pending").length;
+}
+
+document.getElementById("uploadForm").addEventListener("submit",async function(e){
+e.preventDefault();
+
+let audio=document.getElementById("audio").files[0];
+let cover=document.getElementById("cover").files[0];
+
+if(!audio||!cover)return;
+
+if(audio.size>3*1024*1024||cover.size>1024*1024){
+alert("For this first version, use an audio file under 3MB and artwork under 1MB.");
+return;
+}
+
+let audioURL=await readFile(audio);
+let coverURL=await readFile(cover);
+
+music.push({
+title:document.getElementById("title").value,
+artist:document.getElementById("artist").value,
+genre:document.getElementById("genre").value,
+date:document.getElementById("date").value,
+audio:audioURL,
+cover:coverURL,
+status:"Pending"
+});
+
+save();
+this.reset();
+document.getElementById("artist").value="FRANCISCUS BFF";
+alert("Music saved successfully!");
+});
+
+function readFile(file){
+return new Promise((resolve,reject)=>{
+let reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.onerror=reject;
+reader.readAsDataURL(file);
+});
+}
+
+render();
+</script>
+
+</body>
+</html>
